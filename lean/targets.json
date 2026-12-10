@@ -24,6 +24,30 @@
           "value": "显式给出的算子连接基态空间中相邻的总自旋投影扇区，并在整个自旋链态空间上与哈密顿量交换。"
         }
       },
+      "review": {
+        "boundary_cases": "The length-two Hamiltonian contains Π + PΠP. Raising vanishes at m = N and lowering vanishes at m = −N.",
+        "correspondence": {
+          "conclusion": "Both commutation equalities concern the full space. Each admitted step produces a nonzero complex multiple in the corresponding adjacent sector, and each outward endpoint image is zero.",
+          "correspondence": "All six conjuncts occur in both accepted translations and in the frozen manuscript and Lean. Matrix multiplication, matrix-vector multiplication and scalar multiplication give the stated operations.",
+          "definitions": "The ordered spin-one basis, local matrices and projector, periodic bonds, exponent table and unit-coefficient height sums match (2.1)–(2.4), (3.1), (3.7) and the vector definition in Conjecture 1.",
+          "hypotheses": "The fixed source uses integer length N ≥ 2 and periodic boundaries. The step intervals are −N ≤ m < N and −N < m ≤ N with m integral.",
+          "reviewer": "site-review-T4F4K9nv5W3ety2jf9-_XMJbuy7v_dZdPLIBm7wR6ro",
+          "scope": "Review covers Conjecture 2 with its explicit witnesses. The residue formula gives the same operators. The other numbered conjectures and the integrability and representation questions have their own source locations.",
+          "source_statement": "Pronko, arXiv:2504.00835v3, §3 Conjecture 2, p. 7, fixes the operators in (3.7) to satisfy the action in (3.5), p. 6, and commutation in (3.6), p. 7."
+        },
+        "dependencies": "The source definitions and examples are in §§2–4. Target imports Mathlib. The cited fixed TrureTuring claim repeats the definition bodies and all six conjuncts.",
+        "domains": "Lengths are natural numbers with 2 ≤ N. Sites and basis letters are finite, heights are integers, and matrices, vectors and scalars are over ℂ.",
+        "evidence": {
+          "audit_sha256": "048868200aec88ee85c0785d9e9d434492dbf7688cd542fcce272a3182cb0bd3",
+          "owner_pull_request": 1,
+          "proposal_sha256": "bbc20282131d4334b9f4646aced75dc968030b122d65cd57ddc25d47f7cf7357"
+        },
+        "nonvacuity": "At each allowed height m one may fill |m| sites with the matching signed letter and the rest with f. Both destination sectors in the step intervals are attainable.",
+        "preparer": "site-publication-d4b2ab0b0b8275357a83a98fb419e5a74e446a62",
+        "reviewer": "site-review-T4F4K9nv5W3ety2jf9-_XMJbuy7v_dZdPLIBm7wR6ro",
+        "source_sha256": "02d40b0abeb1914b8dbb8b656cf11163efc01b7b8a13dfc3012fba6e653bfe1a",
+        "target_digest": "52ced51860ec1f36cfb1eb7e62a5ab3815e48f8b8d4cdf91155105be64c1e232"
+      },
       "source": {
         "authors": [
           "Andrei G. Pronko"
@@ -34,7 +58,7 @@
         "revision": "d4b2ab0b0b8275357a83a98fb419e5a74e446a62",
         "sha256": "02d40b0abeb1914b8dbb8b656cf11163efc01b7b8a13dfc3012fba6e653bfe1a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "52ced51860ec1f36cfb1eb7e62a5ab3815e48f8b8d4cdf91155105be64c1e232"
     }
   }

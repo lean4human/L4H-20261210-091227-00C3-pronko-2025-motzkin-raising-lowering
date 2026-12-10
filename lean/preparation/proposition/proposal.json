@@ -1,0 +1,141 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For an integer $N\\ge 2$, consider the periodic spin-$1$ Motzkin chain on $(\\mathbb C^3)^{\\otimes N}$ with the ordered basis $(u,f,d)$ at each site. Define the two-site projector and the Hamiltonian by",
+      "id": "chain-domain",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the local spin matrices\n$$\ns^+=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix},\n\\qquad\ns^-=(s^+)^{\\mathsf T}.\n$$\nAt site $i$, let $s_i^0=I$, let $s_i^{\\pm 1}=s_i^\\pm$ act as $s^\\pm$ on that site and as the identity elsewhere, and let $s_i^{\\pm 2}=(s_i^\\pm)^2$. Define",
+      "id": "local-spin",
+      "lean_fragment": "/-- The local raising matrix in (2.1). -/\ndef motzkinSpinRaise : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 0; 0, 0, 1; 0, 0, 0]\n\n/-- The local lowering matrix in (2.1). -/\ndef motzkinSpinLower : Matrix (Fin 3) (Fin 3) ℂ := !![0, 0, 0; 1, 0, 0; 0, 1, 0]\n\n/-- The local powers in (3.7), for exponents from −2 to 2. -/\ndef motzkinSpinPower : Fin 5 → Matrix (Fin 3) (Fin 3) ℂ\n  | 0 => motzkinSpinLower ^ 2\n  | 1 => motzkinSpinLower\n  | 2 => 1\n  | 3 => motzkinSpinRaise\n  | 4 => motzkinSpinRaise ^ 2\n\ndef motzkinExponent (r : Fin 5) : ℤ := r.val - 2\n\n/-- Apply A on the indicated site and the identity on all other sites. -/\ndef motzkinOnSite {N : ℕ} (i : Fin N) (A : Matrix (Fin 3) (Fin 3) ℂ) :\n    Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  fun a b => if ∀ j, j ≠ i → a j = b j then A (a i) (b i) else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\Pi=\\frac12\\sum_{w\\in\\{\\,|uf\\rangle-|fu\\rangle,\\ |df\\rangle-|fd\\rangle,\\ |ud\\rangle-|ff\\rangle\\,\\}} |w\\rangle\\langle w|,\n\\qquad H_N=\\sum_{j=1}^{N-1}\\Pi_{j,j+1}+\\Pi_{N,1}.\n$$\nIn $\\Pi_{i,j}$, the first factor acts on site $i$ and the second on site $j$.",
+      "id": "local-projector",
+      "lean_fragment": "def motzkinPairKet (x y : Fin 3) : Fin 3 × Fin 3 → ℂ := Pi.single (x, y) 1\n\n/-- For each real difference vector w in (2.4), this gives the projector ½ |w⟩⟨w|. -/\nnoncomputable def motzkinDifferenceProjector (w : Fin 3 × Fin 3 → ℂ) :\n    Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  (1 / 2 : ℂ) • Matrix.vecMulVec w w\n\n/-- The local projector Π = U + D + F from (2.4). -/\nnoncomputable def motzkinLocalProjector : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  motzkinDifferenceProjector (motzkinPairKet 0 1 - motzkinPairKet 1 0) +\n    motzkinDifferenceProjector (motzkinPairKet 2 1 - motzkinPairKet 1 2) +\n    motzkinDifferenceProjector (motzkinPairKet 0 2 - motzkinPairKet 1 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For an integer $N\\ge 2$, consider the periodic spin-$1$ Motzkin chain on $(\\mathbb C^3)^{\\otimes N}$ with the ordered basis $(u,f,d)$ at each site. Define the two-site projector and the Hamiltonian by\n$$\n\\Pi=\\frac12\\sum_{w\\in\\{\\,|uf\\rangle-|fu\\rangle,\\ |df\\rangle-|fd\\rangle,\\ |ud\\rangle-|ff\\rangle\\,\\}} |w\\rangle\\langle w|,\n\\qquad H_N=\\sum_{j=1}^{N-1}\\Pi_{j,j+1}+\\Pi_{N,1}.\n$$\nIn $\\Pi_{i,j}$, the first factor acts on site $i$ and the second on site $j$.",
+      "id": "periodic-bonds",
+      "lean_fragment": "/-- The first factor acts on i and the second acts on j. -/\ndef motzkinOnPair {N : ℕ} (i j : Fin N)\n    (P : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ) :\n    Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  fun a b => if ∀ k, k ≠ i → k ≠ j → a k = b k then P (a i, a j) (b i, b j) else 0\n\n/-- The periodic Hamiltonian in (3.1), with the closing bond ordered from N to 1. -/\nnoncomputable def motzkinHamiltonian (N : ℕ) : Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  ∑ i : Fin N, motzkinOnPair i (finRotate N i) motzkinLocalProjector",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Give $u,f,d$ heights $1,0,-1$, respectively. For $m\\in\\mathbb Z$ with $-N\\le m\\le N$, let $v_m$ be the sum of all basis words of total height $m$, each with coefficient $1$. These words correspond to paths from height $0$ to height $m$ with unrestricted intermediate heights.",
+      "id": "sector-vector",
+      "lean_fragment": "/-- The sum of all basis words with total height m. -/\ndef motzkinSectorVector (N : ℕ) (m : ℤ) : (Fin N → Fin 3) → ℂ :=\n  fun a => if motzkinTotalHeight a = m then 1 else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At site $i$, let $s_i^0=I$, let $s_i^{\\pm 1}=s_i^\\pm$ act as $s^\\pm$ on that site and as the identity elsewhere, and let $s_i^{\\pm 2}=(s_i^\\pm)^2$. Define\n$$\n\\Sigma^\\pm=\n\\sum_{\\substack{r\\in\\{-2,-1,0,1,2\\}^N\\\\r_1+\\cdots+r_N=\\pm1}}\ns_1^{r_1}\\cdots s_N^{r_N}.\n$$",
+      "id": "global-operators",
+      "lean_fragment": "/-- The operator Σ⁺ for e = 1 and Σ⁻ for e = −1 in (3.7). -/\nnoncomputable def motzkinSigma (N : ℕ) (e : ℤ) : Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  ∑ r ∈ (Finset.univ.filter fun r : Fin N → Fin 5 => ∑ i, motzkinExponent (r i) = e),\n    (List.ofFn fun i => motzkinOnSite i (motzkinSpinPower (r i))).prod",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove or disprove the following statement. For every $N\\ge 2$, both operators commute with $H_N$.\n$$\n[\\Sigma^+,H_N]=[\\Sigma^-,H_N]=0.\n$$",
+      "id": "raise-commutation",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N →\n    motzkinSigma N 1 * motzkinHamiltonian N = motzkinHamiltonian N * motzkinSigma N 1 ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove or disprove the following statement. For every $N\\ge 2$, both operators commute with $H_N$.\n$$\n[\\Sigma^+,H_N]=[\\Sigma^-,H_N]=0.\n$$",
+      "id": "lower-commutation",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N →\n    motzkinSigma N 1 * motzkinHamiltonian N = motzkinHamiltonian N * motzkinSigma N 1 ∧\n    motzkinSigma N (-1) * motzkinHamiltonian N = motzkinHamiltonian N * motzkinSigma N (-1) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Their action on the vectors $v_m$ is given below. For each integer $m$ in the first range there is a nonzero complex scalar $c_+(m)$, and for each integer $m$ in the second range there is a nonzero complex scalar $c_-(m)$.\n$$\n\\begin{aligned}\n\\Sigma^+v_m &= c_+(m)v_{m+1} &&(-N\\le m<N),\\\\\n\\Sigma^-v_m &= c_-(m)v_{m-1} &&(-N<m\\le N),\\\\\n\\Sigma^+v_N &= 0,\\qquad \\Sigma^-v_{-N}=0 .\n\\end{aligned}\n$$",
+      "id": "raise-step",
+      "lean_fragment": "      (∀ m : ℤ, -(N : ℤ) ≤ m → m < N →\n        ∃ c : ℂ, c ≠ 0 ∧ motzkinSigma N 1 *ᵥ motzkinSectorVector N m =\n          c • motzkinSectorVector N (m + 1)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Their action on the vectors $v_m$ is given below. For each integer $m$ in the first range there is a nonzero complex scalar $c_+(m)$, and for each integer $m$ in the second range there is a nonzero complex scalar $c_-(m)$.\n$$\n\\begin{aligned}\n\\Sigma^+v_m &= c_+(m)v_{m+1} &&(-N\\le m<N),\\\\\n\\Sigma^-v_m &= c_-(m)v_{m-1} &&(-N<m\\le N),\\\\\n\\Sigma^+v_N &= 0,\\qquad \\Sigma^-v_{-N}=0 .\n\\end{aligned}\n$$",
+      "id": "lower-step",
+      "lean_fragment": "      (∀ m : ℤ, -(N : ℤ) < m → m ≤ N →\n        ∃ c : ℂ, c ≠ 0 ∧ motzkinSigma N (-1) *ᵥ motzkinSectorVector N m =\n          c • motzkinSectorVector N (m - 1)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\begin{aligned}\n\\Sigma^+v_m &= c_+(m)v_{m+1} &&(-N\\le m<N),\\\\\n\\Sigma^-v_m &= c_-(m)v_{m-1} &&(-N<m\\le N),\\\\\n\\Sigma^+v_N &= 0,\\qquad \\Sigma^-v_{-N}=0 .\n\\end{aligned}\n$$",
+      "id": "raise-endpoint",
+      "lean_fragment": "      motzkinSigma N 1 *ᵥ motzkinSectorVector N N = 0 ∧\n      motzkinSigma N (-1) *ᵥ motzkinSectorVector N (-N) = 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\begin{aligned}\n\\Sigma^+v_m &= c_+(m)v_{m+1} &&(-N\\le m<N),\\\\\n\\Sigma^-v_m &= c_-(m)v_{m-1} &&(-N<m\\le N),\\\\\n\\Sigma^+v_N &= 0,\\qquad \\Sigma^-v_{-N}=0 .\n\\end{aligned}\n$$",
+      "id": "lower-endpoint",
+      "lean_fragment": "      motzkinSigma N 1 *ᵥ motzkinSectorVector N N = 0 ∧\n      motzkinSigma N (-1) *ᵥ motzkinSectorVector N (-N) = 0",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d4b2ab0b0b8275357a83a98fb419e5a74e446a62",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target fixes both local-power sums and states their full-space commutation, nonzero scalar action at successive heights, and zero action at the two outward endpoints.",
+      "credit": "Andrei G. Pronko posed Conjecture 2 in arXiv:2504.00835v3 and reported exact symbolic checks through six sites. TrureTuring supplied the full Lean proof at 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+      "motivation": "The periodic Motzkin spin-one chain has candidate ground-state vectors indexed by total spin projection. Operators relating adjacent projections describe its Hamiltonian symmetry.",
+      "statement": "For an integer $N\\ge 2$, consider the periodic spin-$1$ Motzkin chain on $(\\mathbb C^3)^{\\otimes N}$ with the ordered basis $(u,f,d)$ at each site. Define the two-site projector and the Hamiltonian by\n$$\n\\Pi=\\frac12\\sum_{w\\in\\{\\,|uf\\rangle-|fu\\rangle,\\ |df\\rangle-|fd\\rangle,\\ |ud\\rangle-|ff\\rangle\\,\\}} |w\\rangle\\langle w|,\n\\qquad H_N=\\sum_{j=1}^{N-1}\\Pi_{j,j+1}+\\Pi_{N,1}.\n$$\nIn $\\Pi_{i,j}$, the first factor acts on site $i$ and the second on site $j$.\n\nGive $u,f,d$ heights $1,0,-1$, respectively. For $m\\in\\mathbb Z$ with $-N\\le m\\le N$, let $v_m$ be the sum of all basis words of total height $m$, each with coefficient $1$. These words correspond to paths from height $0$ to height $m$ with unrestricted intermediate heights.\n\nUse the local spin matrices\n$$\ns^+=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix},\n\\qquad\ns^-=(s^+)^{\\mathsf T}.\n$$\nAt site $i$, let $s_i^0=I$, let $s_i^{\\pm 1}=s_i^\\pm$ act as $s^\\pm$ on that site and as the identity elsewhere, and let $s_i^{\\pm 2}=(s_i^\\pm)^2$. Define\n$$\n\\Sigma^\\pm=\n\\sum_{\\substack{r\\in\\{-2,-1,0,1,2\\}^N\\\\r_1+\\cdots+r_N=\\pm1}}\ns_1^{r_1}\\cdots s_N^{r_N}.\n$$\n\nProve or disprove the following statement. For every $N\\ge 2$, both operators commute with $H_N$.\n$$\n[\\Sigma^+,H_N]=[\\Sigma^-,H_N]=0.\n$$\nTheir action on the vectors $v_m$ is given below. For each integer $m$ in the first range there is a nonzero complex scalar $c_+(m)$, and for each integer $m$ in the second range there is a nonzero complex scalar $c_-(m)$.\n$$\n\\begin{aligned}\n\\Sigma^+v_m &= c_+(m)v_{m+1} &&(-N\\le m<N),\\\\\n\\Sigma^-v_m &= c_-(m)v_{m-1} &&(-N<m\\le N),\\\\\n\\Sigma^+v_N &= 0,\\qquad \\Sigma^-v_{-N}=0 .\n\\end{aligned}\n$$",
+      "title": "Pronko’s Conjecture 2 on raising and lowering operators of the periodic Motzkin chain"
+    },
+    "zh": {
+      "contribution": "Lean 目标固定两个局部幂求和算子，陈述它们与全空间哈密顿量交换、在对应高度区间产生非零倍数，以及在各自端点给出零作用。",
+      "credit": "Andrei G. Pronko 在 arXiv:2504.00835v3 提出第 2 猜想，并报告至六格点的精确符号检验。完整 Lean 证明归于 TrureTuring 的固定提交 1161e97e2525bf5f234321685d4420c8c52f30a4。",
+      "motivation": "周期自旋一 Motzkin 链的候选基态按总自旋投影编号。作用于相邻投影扇区的显式算子可以刻画哈密顿量的对称性。",
+      "statement": "设整数 $N\\ge 2$。考虑态空间为 $(\\mathbb C^3)^{\\otimes N}$ 的周期自旋 $1$ Motzkin 链，每个格点的有序基为 $(u,f,d)$。定义双格点投影和哈密顿量如下。\n$$\n\\Pi=\\frac12\\sum_{w\\in\\{\\,|uf\\rangle-|fu\\rangle,\\ |df\\rangle-|fd\\rangle,\\ |ud\\rangle-|ff\\rangle\\,\\}} |w\\rangle\\langle w|,\n\\qquad H_N=\\sum_{j=1}^{N-1}\\Pi_{j,j+1}+\\Pi_{N,1}.\n$$\n在 $\\Pi_{i,j}$ 中，第一个因子作用于格点 $i$，第二个因子作用于格点 $j$。\n\n赋予 $u,f,d$ 的高度分别为 $1,0,-1$。对于满足 $-N\\le m\\le N$ 的整数 $m$，令 $v_m$ 为总高度等于 $m$ 的所有基词之和，每个基词的系数均为 $1$。这些基词对应从高度 $0$ 到高度 $m$ 的路径，中间高度任意。\n\n取局部自旋矩阵如下。\n$$\ns^+=\\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix},\n\\qquad\ns^-=(s^+)^{\\mathsf T}.\n$$\n令 $s_i^0=I$，$s_i^{\\pm 1}=s_i^\\pm$ 在格点 $i$ 上作用为 $s^\\pm$，在其余格点上作用为恒等算子，并令 $s_i^{\\pm 2}=(s_i^\\pm)^2$。定义全链算子如下。\n$$\n\\Sigma^\\pm=\n\\sum_{\\substack{r\\in\\{-2,-1,0,1,2\\}^N\\\\r_1+\\cdots+r_N=\\pm1}}\ns_1^{r_1}\\cdots s_N^{r_N}.\n$$\n\n证明或否证以下命题。对每个 $N\\ge 2$，两个算子均与 $H_N$ 交换。\n$$\n[\\Sigma^+,H_N]=[\\Sigma^-,H_N]=0.\n$$\n两个算子还满足下列作用等式。对第一个范围内的每个整数 $m$，存在非零复数 $c_+(m)$。对第二个范围内的每个整数 $m$，存在非零复数 $c_-(m)$。\n$$\n\\begin{aligned}\n\\Sigma^+v_m &= c_+(m)v_{m+1} &&(-N\\le m<N),\\\\\n\\Sigma^-v_m &= c_-(m)v_{m-1} &&(-N<m\\le N),\\\\\n\\Sigma^+v_N &= 0,\\qquad \\Sigma^-v_{-N}=0 .\n\\end{aligned}\n$$",
+      "title": "Pronko 关于周期 Motzkin 链升降算子的第 2 猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-091227-00C3-pronko-2025-motzkin-raising-lowering",
+  "review_scope": {
+    "boundary_cases": "The length-two Hamiltonian contains Π + PΠP. Raising vanishes at m = N and lowering vanishes at m = −N.",
+    "correspondence": {
+      "conclusion": "Both commutation equalities concern the full space. Each admitted step produces a nonzero complex multiple in the corresponding adjacent sector, and each outward endpoint image is zero.",
+      "correspondence": "All six conjuncts occur in both accepted translations and in the frozen manuscript and Lean. Matrix multiplication, matrix-vector multiplication and scalar multiplication give the stated operations.",
+      "definitions": "The ordered spin-one basis, local matrices and projector, periodic bonds, exponent table and unit-coefficient height sums match (2.1)–(2.4), (3.1), (3.7) and the vector definition in Conjecture 1.",
+      "hypotheses": "The fixed source uses integer length N ≥ 2 and periodic boundaries. The step intervals are −N ≤ m < N and −N < m ≤ N with m integral.",
+      "reviewer": "site-review-T4F4K9nv5W3ety2jf9-_XMJbuy7v_dZdPLIBm7wR6ro",
+      "scope": "Review covers Conjecture 2 with its explicit witnesses. The residue formula gives the same operators. The other numbered conjectures and the integrability and representation questions have their own source locations.",
+      "source_statement": "Pronko, arXiv:2504.00835v3, §3 Conjecture 2, p. 7, fixes the operators in (3.7) to satisfy the action in (3.5), p. 6, and commutation in (3.6), p. 7."
+    },
+    "dependencies": "The source definitions and examples are in §§2–4. Target imports Mathlib. The cited fixed TrureTuring claim repeats the definition bodies and all six conjuncts.",
+    "domains": "Lengths are natural numbers with 2 ≤ N. Sites and basis letters are finite, heights are integers, and matrices, vectors and scalars are over ℂ.",
+    "nonvacuity": "At each allowed height m one may fill |m| sites with the matching signed letter and the rest with f. Both destination sectors in the step intervals are attainable.",
+    "preparer": "site-publication-d4b2ab0b0b8275357a83a98fb419e5a74e446a62",
+    "reviewer": "site-review-T4F4K9nv5W3ety2jf9-_XMJbuy7v_dZdPLIBm7wR6ro",
+    "source_sha256": "02d40b0abeb1914b8dbb8b656cf11163efc01b7b8a13dfc3012fba6e653bfe1a",
+    "target_digest": "52ced51860ec1f36cfb1eb7e62a5ab3815e48f8b8d4cdf91155105be64c1e232"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Andrei G. Pronko"
+    ],
+    "locator": "§3, Conjecture 2, p. 7, equation (3.7), with the action in (3.5), p. 6, and commutation in (3.6), p. 7.",
+    "path": "README.md",
+    "prior_credit": "Pronko proposed the explicit operators in Conjecture 2 and reported exact symbolic checks through six sites. TrureTuring proves the full conjecture for every N ≥ 2 in D5.S3.Quantum.Dynamics.PronkoMotzkinRaisingLowering.result at revision 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+    "revision": "d4b2ab0b0b8275357a83a98fb419e5a74e446a62",
+    "sha256": "02d40b0abeb1914b8dbb8b656cf11163efc01b7b8a13dfc3012fba6e653bfe1a"
+  },
+  "source_digest": "02d40b0abeb1914b8dbb8b656cf11163efc01b7b8a13dfc3012fba6e653bfe1a",
+  "sources": {
+    "README.md": {
+      "sha256": "02d40b0abeb1914b8dbb8b656cf11163efc01b7b8a13dfc3012fba6e653bfe1a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators\n\n/-- The heights of the site basis letters u, f, d in that order. -/\ndef motzkinHeight : Fin 3 → ℤ := ![1, 0, -1]\n\n/-- The local raising matrix in (2.1). -/\ndef motzkinSpinRaise : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 0; 0, 0, 1; 0, 0, 0]\n\n/-- The local lowering matrix in (2.1). -/\ndef motzkinSpinLower : Matrix (Fin 3) (Fin 3) ℂ := !![0, 0, 0; 1, 0, 0; 0, 1, 0]\n\n/-- The local powers in (3.7), for exponents from −2 to 2. -/\ndef motzkinSpinPower : Fin 5 → Matrix (Fin 3) (Fin 3) ℂ\n  | 0 => motzkinSpinLower ^ 2\n  | 1 => motzkinSpinLower\n  | 2 => 1\n  | 3 => motzkinSpinRaise\n  | 4 => motzkinSpinRaise ^ 2\n\ndef motzkinExponent (r : Fin 5) : ℤ := r.val - 2\n\n/-- Apply A on the indicated site and the identity on all other sites. -/\ndef motzkinOnSite {N : ℕ} (i : Fin N) (A : Matrix (Fin 3) (Fin 3) ℂ) :\n    Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  fun a b => if ∀ j, j ≠ i → a j = b j then A (a i) (b i) else 0\n\n/-- The operator Σ⁺ for e = 1 and Σ⁻ for e = −1 in (3.7). -/\nnoncomputable def motzkinSigma (N : ℕ) (e : ℤ) : Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  ∑ r ∈ (Finset.univ.filter fun r : Fin N → Fin 5 => ∑ i, motzkinExponent (r i) = e),\n    (List.ofFn fun i => motzkinOnSite i (motzkinSpinPower (r i))).prod\n\ndef motzkinTotalHeight {N : ℕ} (a : Fin N → Fin 3) : ℤ := ∑ i, motzkinHeight (a i)\n\ndef motzkinPairKet (x y : Fin 3) : Fin 3 × Fin 3 → ℂ := Pi.single (x, y) 1\n\n/-- For each real difference vector w in (2.4), this gives the projector ½ |w⟩⟨w|. -/\nnoncomputable def motzkinDifferenceProjector (w : Fin 3 × Fin 3 → ℂ) :\n    Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  (1 / 2 : ℂ) • Matrix.vecMulVec w w\n\n/-- The local projector Π = U + D + F from (2.4). -/\nnoncomputable def motzkinLocalProjector : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  motzkinDifferenceProjector (motzkinPairKet 0 1 - motzkinPairKet 1 0) +\n    motzkinDifferenceProjector (motzkinPairKet 2 1 - motzkinPairKet 1 2) +\n    motzkinDifferenceProjector (motzkinPairKet 0 2 - motzkinPairKet 1 1)\n\n/-- The first factor acts on i and the second acts on j. -/\ndef motzkinOnPair {N : ℕ} (i j : Fin N)\n    (P : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ) :\n    Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  fun a b => if ∀ k, k ≠ i → k ≠ j → a k = b k then P (a i, a j) (b i, b j) else 0\n\n/-- The periodic Hamiltonian in (3.1), with the closing bond ordered from N to 1. -/\nnoncomputable def motzkinHamiltonian (N : ℕ) : Matrix (Fin N → Fin 3) (Fin N → Fin 3) ℂ :=\n  ∑ i : Fin N, motzkinOnPair i (finRotate N i) motzkinLocalProjector\n\n/-- The sum of all basis words with total height m. -/\ndef motzkinSectorVector (N : ℕ) (m : ℤ) : (Fin N → Fin 3) → ℂ :=\n  fun a => if motzkinTotalHeight a = m then 1 else 0\n\n/-- Conjecture 2 of arXiv:2504.00835v3, equations (3.5)–(3.7). -/\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N →\n    motzkinSigma N 1 * motzkinHamiltonian N = motzkinHamiltonian N * motzkinSigma N 1 ∧\n    motzkinSigma N (-1) * motzkinHamiltonian N = motzkinHamiltonian N * motzkinSigma N (-1) ∧\n      (∀ m : ℤ, -(N : ℤ) ≤ m → m < N →\n        ∃ c : ℂ, c ≠ 0 ∧ motzkinSigma N 1 *ᵥ motzkinSectorVector N m =\n          c • motzkinSectorVector N (m + 1)) ∧\n      (∀ m : ℤ, -(N : ℤ) < m → m ≤ N →\n        ∃ c : ℂ, c ≠ 0 ∧ motzkinSigma N (-1) *ᵥ motzkinSectorVector N m =\n          c • motzkinSectorVector N (m - 1)) ∧\n      motzkinSigma N 1 *ᵥ motzkinSectorVector N N = 0 ∧\n      motzkinSigma N (-1) *ᵥ motzkinSectorVector N (-N) = 0\n",
+    "state": "preparing",
+    "target_digest": "52ced51860ec1f36cfb1eb7e62a5ab3815e48f8b8d4cdf91155105be64c1e232"
+  },
+  "target_id": "proposition"
+}
